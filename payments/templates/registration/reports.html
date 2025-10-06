@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>ZiPay - Reports</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: Arial; background: #f5f5f5; padding: 2rem; }
+        h1 { text-align: center; margin-bottom: 2rem; }
+        .summary { display: flex; gap: 1rem; margin-bottom: 2rem; justify-content: center; flex-wrap: wrap; }
+        .card { background: white; padding: 1.5rem; border-radius: 0.5rem; box-shadow: 0 2px 5px rgba(0,0,0,0.1); width: 200px; text-align: center; }
+        .card h3 { margin-bottom: 0.5rem; }
+        canvas { background: white; border-radius: 0.5rem; padding: 1rem; box-shadow: 0 2px 5px rgba(0,0,0,0.1); display: block; margin: 0 auto; }
+    </style>
+</head>
+<body>
+    <h1>Reports</h1>
+
+    <div class="summary">
+        <div class="card">
+            <h3>Today</h3>
+            <p id="daily-total">Total: KES 0</p>
+            <p id="daily-count">Transactions: 0</p>
+        </div>
+        <div class="card">
+            <h3>This Month</h3>
+            <p id="monthly-total">Total: KES 0</p>
+            <p id="monthly-count">Transactions: 0</p>
+        </div>
+        <div class="card">
+            <h3>Overall</h3>
+            <p id="total-revenue">Total: KES 0</p>
+            <p id="total-count">Transactions: 0</p>
+        </div>
+    </div>
+
+    <h2 style="text-align:center;">Revenue in Last 7 Days</h2>
+    <canvas id="revenueChart" width="600" height="300"></canvas>
+
+    <script>
+        let revenueChart;
+
+        async function fetchReports() {
+            try {
+                const response = await fetch("{% url 'reports_api' %}");
+                const data = await response.json();
+
+                // Update summary cards
+                document.getElementById('daily-total').textContent = 'Total: KES ' + data.daily_total;
+                document.getElementById('daily-count').textContent = 'Transactions: ' + data.daily_count;
+
+                document.getElementById('monthly-total').textContent = 'Total: KES ' + data.monthly_total;
+                document.getElementById('monthly-count').textContent = 'Transactions: ' + data.monthly_count;
+
+                document.getElementById('total-revenue').textContent = 'Total: KES ' + data.total_revenue;
+                document.getElementById('total-count').textContent = 'Transactions: ' + data.total_count;
+
+                // Update 7-day revenue chart
+                if (!revenueChart) {
+                    const ctx = document.getElementById('revenueChart').getContext('2d');
+                    revenueChart = new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: data.chart_labels,
+                            datasets: [{
+                                label: 'KES Revenue',
+                                data: data.chart_data,
+                                backgroundColor: 'rgba(76, 175, 80, 0.2)',
+                                borderColor: 'rgba(76, 175, 80, 1)',
+                                borderWidth: 2,
+                                fill: true,
+                                tension: 0.3
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            plugins: { legend: { display: true, position: 'top' } },
+                            scales: { y: { beginAtZero: true } }
+                        }
+                    });
+                } else {
+                    revenueChart.data.labels = data.chart_labels;
+                    revenueChart.data.datasets[0].data = data.chart_data;
+                    revenueChart.update();
+                }
+
+            } catch (error) {
+                console.error('Error fetching reports:', error);
+            }
+        }
+
+        // Fetch immediately and every 5 seconds
+        fetchReports();
+        setInterval(fetchReports, 5000);
+    </script>
+</body>
+</html>

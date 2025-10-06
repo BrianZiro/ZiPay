@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Subscribe to ZiPay</title>
+    <style>
+        body { font-family: Arial; background: #f5f5f5; padding: 2rem; }
+        .card {
+            max-width: 400px;
+            margin: 3rem auto;
+            background: white;
+            padding: 2rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        h1 { margin-bottom: 1rem; }
+        button {
+            padding: 0.75rem 1.5rem;
+            background: #4caf50;
+            color: white;
+            border: none;
+            border-radius: 0.25rem;
+            cursor: pointer;
+        }
+        button:hover { background: #45a049; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h1>Subscribe to ZiPay</h1>
+    <p>Monthly Subscription: KES {{ amount }}</p>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit">Pay & Subscribe</button>
+    </form>
+</div>
+
+</body>
+</html>

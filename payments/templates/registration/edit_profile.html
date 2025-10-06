@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Profile - ZiPay</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            padding: 2rem;
+            margin: 0;
+        }
+
+        /* Top bar */
+        .top-right {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .logo {
+            height: 50px;
+            margin-right: auto;
+        }
+
+        .profile-circle {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 2px solid #ccc;
+            cursor: pointer;
+        }
+
+        .profile-circle img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .top-right a, .top-right form button {
+            background: #f44336;
+            color: white;
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 0.25rem;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .top-right a:hover, .top-right form button:hover {
+            background: #e53935;
+        }
+
+        /* Edit profile card */
+        .form-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 0.75rem;
+            max-width: 500px;
+            margin: 0 auto;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            margin-bottom: 1rem;
+            color: #333;
+            text-align: center;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        input {
+            padding: 0.75rem;
+            border-radius: 0.4rem;
+            border: 1px solid #ccc;
+            font-size: 1rem;
+        }
+
+        .btn {
+            padding: 0.75rem;
+            background: #4caf50;
+            color: white;
+            border: none;
+            border-radius: 0.4rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn:hover {
+            background: #45a049;
+        }
+
+        .error {
+            color: #f44336;
+            font-size: 0.9rem;
+        }
+
+        .message {
+            text-align: center;
+            margin-bottom: 1rem;
+            font-weight: bold;
+        }
+
+        .message.success { color: #4caf50; }
+        .message.error { color: #f44336; }
+    </style>
+</head>
+<body>
+
+    <!-- Top bar -->
+    <div class="top-right">
+        <img src="https://via.placeholder.com/150x50?text=ZiPay+Logo" alt="ZiPay Logo" class="logo">
+
+        <a href="{% url 'profile' %}">
+            <div class="profile-circle">
+                <img src="https://via.placeholder.com/50" alt="Profile Picture">
+            </div>
+        </a>
+
+        <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit">Logout</button>
+        </form>
+    </div>
+
+    <!-- Edit Profile Card -->
+    <div class="form-card">
+        <h1>Edit Profile</h1>
+
+        <!-- Display Django messages -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message {{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="btn">Save Changes</button>
+        </form>
+    </div>
+
+</body>
+</html>
